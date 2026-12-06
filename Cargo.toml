@@ -21,7 +21,7 @@ ignore = "0.4.33"
 globset = { version = "0.4.20", features = ["serde1"] }
 cargo_metadata = "0.23.1"
 bpaf = { version = "0.9.28", features = ["derive", "batteries"] }
-ra_ap_syntax = "0.0.364"
+ra_ap_syntax = "0.0.369"
 pulldown-cmark = { version = "0.13", default-features = false, features = [
   "simd",
 ] }
@@ -45,12 +45,12 @@ insta = "1.48"
 cargo_toml = "1.0"
 
 [target.'cfg(all(not(target_os = "linux"), not(target_os = "freebsd"), not(target_family = "wasm")))'.dependencies]
-mimalloc-safe = { version = "0.1.67", optional = true, features = [
+mimalloc-safe = { version = "0.2.0", optional = true, features = [
   "skip_collect_on_exit",
 ] }
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
-mimalloc-safe = { version = "0.1.67", optional = true, features = [
+mimalloc-safe = { version = "0.2.0", optional = true, features = [
   "skip_collect_on_exit",
   "local_dynamic_tls",
 ] }
