@@ -504,9 +504,9 @@ checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
 name = "libmimalloc-sys2"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72f93bea5412279f565925b8cacd455cfe05480591394b07fab684505ffbd7c0"
+checksum = "df1d5dba57e4c76026b5cb8aab885aeaf4f703986c62bb5db6c2c025944e5ed1"
 dependencies = [
  "cc",
  "cmake",
@@ -564,9 +564,9 @@ dependencies = [
 
 [[package]]
 name = "mimalloc-safe"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a74589213b8ad306ede668931fed2e842a7dd0c6a73fb126b53d22d60a69bd51"
+checksum = "f5e38bfebe94d5442956c79c464a97cf7a6b43640406a62f15c517c678e3d9be"
 dependencies = [
  "libmimalloc-sys2",
 ]
@@ -664,15 +664,15 @@ dependencies = [
 
 [[package]]
 name = "ra_ap_edition"
-version = "0.0.369"
+version = "0.0.370"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "024e5c70d30ccc1b1ac0dda84813d3b1828e1ae97629d7b680bf8461fe3e4281"
+checksum = "435a999f09893ae3795cd2fc9fe53508c1f8d80530f343190288478fbbc04914"
 
 [[package]]
 name = "ra_ap_parser"
-version = "0.0.369"
+version = "0.0.370"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "271dabf3ea42f3c25fc472f365788b1f227fd718b32ca5c98056048a6b272a18"
+checksum = "aee6c2dcb25750753952779dc9733c10e3200e201d6c5eb4f57ff6701da72839"
 dependencies = [
  "drop_bomb",
  "ra-ap-rustc_lexer",
@@ -685,9 +685,9 @@ dependencies = [
 
 [[package]]
 name = "ra_ap_stdx"
-version = "0.0.369"
+version = "0.0.370"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a20bb3a8f65d9a577cfe4a9bdba4a239f51b4b2db84c52e975ce96315ff6182"
+checksum = "826749ca7b844ddfbacfb8a030d6b0b0965970f67a0e79ebdb927ae5997e80f9"
 dependencies = [
  "crossbeam-channel",
  "crossbeam-utils",
@@ -702,9 +702,9 @@ dependencies = [
 
 [[package]]
 name = "ra_ap_syntax"
-version = "0.0.369"
+version = "0.0.370"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "29489a84d720b5208753d718740f7781f5aa3eda42b56b8d38d27432f2d3498b"
+checksum = "5022310253e70897c1700d58fb8c6c801c6f123f3a865ee610803b5973293310"
 dependencies = [
  "either",
  "itertools",
@@ -830,9 +830,9 @@ dependencies = [
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -840,18 +840,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -860,9 +860,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.156"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ff6772e1658675ee7446b4443a9723add91340a1081c4e31432767c910f7cc3"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
