@@ -1094,7 +1094,7 @@ mod tests {
 
     #[test]
     fn collects_paths_macros() {
-        let source = r#"
+        let source = r##"
             include!("generated/code.rs");
             include!(r#"path/to/file.rs"#);
 
@@ -1103,7 +1103,7 @@ mod tests {
 
             fake_macro!("some/path.rs", "other_arg");
             foo::bar::baz!("nested/call.rs");
-        "#;
+        "##;
 
         let parsed = ParsedSource::from_str(source, Path::new("lib.rs"));
         assert_eq!(
