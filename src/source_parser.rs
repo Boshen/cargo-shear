@@ -137,27 +137,7 @@ impl SourceParser {
                 Event::Start(Tag::CodeBlock(kind)) => {
                     let (is_rust, is_executable) = match kind {
                         CodeBlockKind::Indented => (true, true),
-                        CodeBlockKind::Fenced(info) => {
-                            if info.is_empty() {
-                                (true, true)
-                            } else {
-                                let mut is_rust = false;
-                                let mut has_ignore = false;
-                                for tag in info.split(',').map(str::trim) {
-                                    match tag {
-                                        "ignore" => {
-                                            is_rust = true;
-                                            has_ignore = true;
-                                        }
-                                        "rust" | "no_run" | "should_panic" | "compile_fail" => {
-                                            is_rust = true;
-                                        }
-                                        _ => {}
-                                    }
-                                }
-                                (is_rust, is_rust && !has_ignore)
-                            }
-                        }
+                        CodeBlockKind::Fenced(info) => Self::parse_code_block_info(&info),
                     };
 
                     if is_rust {
@@ -172,7 +152,10 @@ impl SourceParser {
                         && !code.trim().is_empty()
                     {
                         let snippet = SourceFile::parse(&code, Edition::CURRENT);
+                        // `#[test]` in an example is not a unit test of this target.
+                        let has_tests = self.result.has_tests;
                         self.walk(snippet.tree().syntax());
+                        self.result.has_tests = has_tests;
                     }
                 }
                 Event::Text(text) => {
@@ -182,16 +165,48 @@ impl SourceParser {
                                 code.push('\n');
                             }
 
-                            // Strip hidden line prefix
-                            let stripped =
-                                line.strip_prefix('#').map_or(line, |rest| rest.trim_start());
-
-                            code.push_str(stripped);
+                            code.push_str(Self::strip_hidden_prefix(line));
                         }
                     }
                 }
                 _ => {}
             }
+        }
+    }
+
+    /// Whether a fenced code block holds Rust, and whether rustdoc tests it.
+    /// The tags and separators are the ones rustdoc accepts.
+    fn parse_code_block_info(info: &str) -> (bool, bool) {
+        let mut tags = info.split([',', ' ', '\t']).filter(|tag| !tag.is_empty()).peekable();
+        if tags.peek().is_none() {
+            return (true, true);
+        }
+
+        let mut is_rust = false;
+        let mut is_ignored = false;
+        for tag in tags {
+            match tag {
+                "ignore" => {
+                    is_rust = true;
+                    is_ignored = true;
+                }
+                "rust" | "no_run" | "should_panic" | "compile_fail" | "test_harness"
+                | "standalone_crate" => is_rust = true,
+                // `edition2024`, and `ignore-wasm32` for blocks that only some targets skip
+                _ if tag.starts_with("edition") || tag.starts_with("ignore-") => is_rust = true,
+                _ => {}
+            }
+        }
+
+        (is_rust, is_rust && !is_ignored)
+    }
+
+    /// Strip what rustdoc strips from a line of an example: the marker of a
+    /// hidden line (`# use foo;`) or an escape (`##`), but not `#[attr]`.
+    fn strip_hidden_prefix(line: &str) -> &str {
+        match line.trim().strip_prefix('#') {
+            Some(rest) if rest.is_empty() || rest.starts_with([' ', '#']) => rest,
+            _ => line,
         }
     }
 
@@ -845,6 +860,69 @@ mod tests {
     }
 
     #[test]
+    fn doctest_tags_match_rustdoc() {
+        for (info, is_rust, has_doctests) in [
+            ("rust no_run", true, true),
+            ("rust, no_run", true, true),
+            ("edition2021", true, true),
+            ("compile_fail,E0277", true, true),
+            ("test_harness", true, true),
+            ("standalone_crate", true, true),
+            ("ignore-wasm32", true, true),
+            ("rust ignore", true, false),
+            ("text", false, false),
+            ("toml title", false, false),
+        ] {
+            let source =
+                format!("/// ```{info}\n/// url::Url::parse(\"\");\n/// ```\nfn demo() {{}}");
+            let parsed = ParsedSource::from_str(&source, Path::new("lib.rs"));
+            assert_eq!(parsed.imports.contains("url"), is_rust, "{info}");
+            assert_eq!(parsed.has_doctests, has_doctests, "{info}");
+        }
+    }
+
+    #[test]
+    fn doctest_keeps_attributes_and_strips_hidden_lines() {
+        let source = r#"
+        /// ```
+        /// #[derive(serde::Serialize)]
+        /// struct Hash {
+        ///     #[serde(with = "hex::serde")]
+        ///     bytes: Vec<u8>,
+        /// }
+        /// # fn hidden() {
+        ///     # url::Url::parse("");
+        /// #
+        /// # }
+        /// ##[tokio::main]
+        /// async fn main() {}
+        /// ```
+        fn demo() {}
+        "#;
+
+        let parsed = ParsedSource::from_str(source, Path::new("lib.rs"));
+        assert_eq!(
+            parsed.imports,
+            FxHashSet::from_iter(["serde".into(), "hex".into(), "url".into(), "tokio".into()])
+        );
+    }
+
+    #[test]
+    fn test_in_doctest_is_not_a_unit_test() {
+        let source = "
+        /// ```
+        /// #[test]
+        /// fn works() {}
+        /// ```
+        fn demo() {}
+        ";
+
+        let parsed = ParsedSource::from_str(source, Path::new("lib.rs"));
+        assert!(parsed.has_doctests);
+        assert!(!parsed.has_tests);
+    }
+
+    #[test]
     fn executable_doctest_should_panic() {
         let source = r#"
         /// ```should_panic
@@ -1016,7 +1094,7 @@ mod tests {
 
     #[test]
     fn collects_paths_macros() {
-        let source = r##"
+        let source = r#"
             include!("generated/code.rs");
             include!(r#"path/to/file.rs"#);
 
@@ -1025,7 +1103,7 @@ mod tests {
 
             fake_macro!("some/path.rs", "other_arg");
             foo::bar::baz!("nested/call.rs");
-        "##;
+        "#;
 
         let parsed = ParsedSource::from_str(source, Path::new("lib.rs"));
         assert_eq!(
